@@ -1,8 +1,8 @@
 package fr.fingarde.itemframe;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.EntityType;
@@ -16,13 +16,12 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.DoubleChestInventory;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 public class ItemFrameListener implements Listener {
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onClick(PlayerInteractAtEntityEvent event) {
         if(event.isCancelled()) return;
 
@@ -43,8 +42,18 @@ public class ItemFrameListener implements Listener {
 
             Block facing = entity.getLocation().getBlock().getRelative(entity.getAttachedFace());
             if(facing.getState() instanceof InventoryHolder) {
-                if(facing.getState() instanceof Chest)
-                    if(facing.getRelative(0, 1, 0).getType().isOccluding()) return;
+                PlayerInteractEvent interactBlock = new PlayerInteractEvent(event.getPlayer(), Action.RIGHT_CLICK_BLOCK, event.getPlayer().getInventory().getItemInMainHand(), facing, entity.getAttachedFace());
+                Main.instance.getServer().getPluginManager().callEvent(interactBlock);
+
+                if(interactBlock.useInteractedBlock() == Event.Result.DENY) {
+                    return;
+                }
+
+                if(facing.getState() instanceof Chest) {
+                    if(getRelativeChestFace(facing) != null && facing.getRelative(getRelativeChestFace(facing)).getRelative(0, 1, 0).getType().isOccluding()) return;
+                    if (facing.getRelative(0, 1, 0).getType().isOccluding()) return;
+
+                }
 
                 Inventory inv = ((InventoryHolder) facing.getState()).getInventory();
                 event.getPlayer().openInventory(inv);
@@ -61,7 +70,7 @@ public class ItemFrameListener implements Listener {
         NMS.playChestCloseAnimation(((Chest) b.getRightSide()).getBlock());
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onDamage(EntityDamageByEntityEvent event) {
         if(event.isCancelled()) return;
 
@@ -72,5 +81,33 @@ public class ItemFrameListener implements Listener {
         if(!entity.isVisible()) {
             event.setCancelled(true);
         }
+    }
+
+    public static BlockFace getRelativeChestFace(Block block) {
+        org.bukkit.block.data.type.Chest chest = (org.bukkit.block.data.type.Chest) block.getBlockData();
+        BlockFace face = (((org.bukkit.block.data.type.Chest) block.getBlockData()).getFacing());
+        BlockFace relativeFace = null;
+        if (chest.getType() == org.bukkit.block.data.type.Chest.Type.LEFT) {
+            if (face == BlockFace.NORTH) {
+                relativeFace = BlockFace.EAST;
+            } else if (face == BlockFace.SOUTH) {
+                relativeFace = BlockFace.WEST;
+            } else if (face == BlockFace.WEST) {
+                relativeFace = BlockFace.NORTH;
+            } else if (face == BlockFace.EAST) {
+                relativeFace = BlockFace.SOUTH;
+            }
+        } else if (chest.getType() == org.bukkit.block.data.type.Chest.Type.RIGHT) {
+            if (face == BlockFace.NORTH) {
+                relativeFace = BlockFace.WEST;
+            } else if (face == BlockFace.SOUTH) {
+                relativeFace = BlockFace.EAST;
+            } else if (face == BlockFace.WEST) {
+                relativeFace = BlockFace.SOUTH;
+            } else if (face == BlockFace.EAST) {
+                relativeFace = BlockFace.NORTH;
+            }
+        }
+        return relativeFace;
     }
 }
