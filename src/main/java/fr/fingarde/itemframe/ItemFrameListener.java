@@ -1,5 +1,6 @@
 package fr.fingarde.itemframe;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -49,19 +50,23 @@ public class ItemFrameListener implements Listener {
             return;
         }
 
-        if(!entity.isVisible() && facing.getState() instanceof InventoryHolder) {
-            entity.setRotation(entity.getRotation().rotateCounterClockwise());
+        if(entity.isVisible()) return;
 
-            if (facing.getState() instanceof Chest) {
-                if (getRelativeChestFace(facing) != null && facing.getRelative(getRelativeChestFace(facing)).getRelative(0, 1, 0).getType().isOccluding())
-                    return;
-                if (facing.getRelative(0, 1, 0).getType().isOccluding()) return;
+        entity.setRotation(entity.getRotation().rotateCounterClockwise());
 
-            }
+        if(! (facing.getState() instanceof InventoryHolder)) return;
 
-            Inventory inv = ((InventoryHolder) facing.getState()).getInventory();
-            event.getPlayer().openInventory(inv);
+        if (facing.getState() instanceof Chest) {
+            if (getRelativeChestFace(facing) != null &&
+                facing.getRelative(getRelativeChestFace(facing)).getRelative(0, 1, 0).getType().isOccluding()
+            )
+                return;
+            if (facing.getRelative(0, 1, 0).getType().isOccluding()) return;
+
         }
+
+        Inventory inv = ((InventoryHolder) facing.getState()).getInventory();
+        event.getPlayer().openInventory(inv);
     }
 
     @EventHandler
@@ -81,9 +86,9 @@ public class ItemFrameListener implements Listener {
 
         ItemFrame entity = (ItemFrame) event.getEntity();
 
-        if(!entity.isVisible()) {
-            event.setCancelled(true);
-        }
+        if(entity.isVisible()) return;
+
+        event.setCancelled(true);
     }
 
     public static BlockFace getRelativeChestFace(Block block) {
