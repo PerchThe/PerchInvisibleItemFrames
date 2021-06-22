@@ -15,7 +15,7 @@ public class NMS {
     }
 
     public static void playChestCloseAnimation(Block chest) {
-        try {
+       try {
             String version = getVersion(Main.instance.getServer());
 
             String nms = "net.minecraft.server." + version + ".";

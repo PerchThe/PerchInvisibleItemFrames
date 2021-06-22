@@ -71,6 +71,8 @@ public class ItemFrameListener implements Listener {
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
+        if(! Bukkit.getVersion().contains("1.16")) return;
+
         if(!(event.getInventory().getHolder() instanceof DoubleChest)) return;
         DoubleChest b = (DoubleChest) event.getInventory().getHolder();
 
@@ -82,7 +84,8 @@ public class ItemFrameListener implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if(event.isCancelled()) return;
 
-        if(! (event.getEntityType() == EntityType.ITEM_FRAME)) return;
+        if(! (event.getEntityType() == EntityType.ITEM_FRAME) &&
+           ! (event.getEntityType() == EntityType.GLOW_ITEM_FRAME)) return;
 
         ItemFrame entity = (ItemFrame) event.getEntity();
 
