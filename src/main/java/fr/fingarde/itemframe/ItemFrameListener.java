@@ -84,8 +84,7 @@ public class ItemFrameListener implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if(event.isCancelled()) return;
 
-        if(! (event.getEntityType() == EntityType.ITEM_FRAME) &&
-           ! (event.getEntityType() == EntityType.GLOW_ITEM_FRAME)) return;
+        if(! (event.getEntityType().name().contains("ITEM_FRAME"))) return;
 
         ItemFrame entity = (ItemFrame) event.getEntity();
 
