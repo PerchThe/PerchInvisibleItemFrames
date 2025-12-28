@@ -1,4 +1,4 @@
-package fr.fingarde.itemframe;
+package me.perch.invisibleitemframes;
 
 import org.bukkit.plugin.java.JavaPlugin;
 

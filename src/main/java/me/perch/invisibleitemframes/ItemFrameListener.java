@@ -1,4 +1,4 @@
-package fr.fingarde.itemframe;
+package me.perch.invisibleitemframes;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -6,7 +6,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.DoubleChest;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
